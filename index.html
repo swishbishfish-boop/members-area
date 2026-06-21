@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Members Area — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d1b18;
+    --cream:#f6efe4;
+    --rust:#b3502f;
+    --line:#e2d8c6;
+    --paper:#fffdf9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;padding:24px;
+  }
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    padding:48px 40px;max-width:400px;width:100%;text-align:center;
+    box-shadow:0 20px 50px rgba(29,27,24,0.06);
+  }
+  h1{font-family:'Fraunces',serif;font-size:1.8rem;margin-bottom:8px;}
+  p{color:#6b5e51;font-size:0.92rem;margin-bottom:30px;}
+  .google-btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;padding:13px 20px;border-radius:30px;border:1px solid var(--line);
+    background:var(--paper);font-size:0.95rem;font-weight:500;cursor:pointer;
+    transition:background .15s ease, box-shadow .15s ease;
+  }
+  .google-btn:hover{background:var(--cream);box-shadow:0 4px 14px rgba(0,0,0,0.06);}
+  .google-btn svg{width:18px;height:18px;}
+  #msg{margin-top:18px;font-size:0.85rem;color:var(--rust);min-height:18px;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Members Area</h1>
+  <p>Sign in with Google to get access.</p>
+  <button class="google-btn" id="google-signin">
+    <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 7 29.6 5 24 5c-7.6 0-14.1 4.3-17.7 9.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5C29.6 35 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.8 39.6 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.7-2.7 5-4.9 6.6l6.5 5.5C40.9 36.9 44 31.1 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+    Sign in with Google
+  </button>
+  <div id="msg"></div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://koctawglvhoqefwnjzhq.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_OSoD0kwVFWxCmaN0H6iDSQ_rW_QLw1d';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const msg = document.getElementById('msg');
+
+  // If already signed in, go straight to the members page
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session) window.location.href = 'members.html';
+  });
+
+  document.getElementById('google-signin').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname.replace('index.html', '') + 'members.html' }
+    });
+    if (error) {
+      msg.textContent = error.message;
+    }
+  });
+</script>
+
+</body>
+</html>
