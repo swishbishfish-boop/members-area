@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Members Area</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d1b18;--cream:#f6efe4;--rust:#b3502f;--line:#e2d8c6;--paper:#fffdf9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 6%;border-bottom:1px solid var(--line);background:var(--paper);
+  }
+  .logo{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;}
+  .signout{
+    background:none;border:1px solid var(--line);border-radius:24px;
+    padding:8px 18px;font-size:0.85rem;cursor:pointer;color:var(--ink);
+  }
+  .signout:hover{border-color:var(--rust);color:var(--rust);}
+  main{
+    max-width:640px;margin:0 auto;padding:70px 24px;text-align:center;
+  }
+  .avatar{
+    width:84px;height:84px;border-radius:50%;object-fit:cover;
+    border:3px solid var(--paper);box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    margin-bottom:20px;background:var(--line);
+  }
+  h1{font-family:'Fraunces',serif;font-size:2rem;margin-bottom:8px;}
+  .email{color:#7a6a5d;font-size:0.95rem;margin-bottom:36px;}
+  .content-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    padding:32px;text-align:left;
+  }
+  .content-card h2{font-family:'Fraunces',serif;font-size:1.3rem;margin-bottom:10px;}
+  .content-card p{color:#6b5e51;font-size:0.92rem;}
+  #loading{padding:100px 0;text-align:center;color:#9a8a7d;}
+</style>
+</head>
+<body>
+
+<div id="loading">Checking your session…</div>
+
+<div id="app" style="display:none;">
+  <header>
+    <div class="logo">Members Area</div>
+    <button class="signout" id="signout-btn">Sign out</button>
+  </header>
+  <main>
+    <img class="avatar" id="avatar" src="">
+    <h1 id="name">Welcome.</h1>
+    <div class="email" id="email"></div>
+    <div class="content-card">
+      <h2>Exclusive content.</h2>
+      <p>This is only visible to signed-in members. Replace this with whatever you want to gate behind login — courses, downloads, a dashboard, you name it.</p>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://koctawglvhoqefwnjzhq.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_OSoD0kwVFWxCmaN0H6iDSQ_rW_QLw1d';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const loading = document.getElementById('loading');
+  const app = document.getElementById('app');
+
+  async function init() {
+    const { data } = await supabase.auth.getSession();
+    const session = data.session;
+
+    if (!session) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const user = session.user;
+    document.getElementById('name').textContent =
+      'Welcome, ' + (user.user_metadata.full_name || user.email) + '.';
+    document.getElementById('email').textContent = user.email;
+    document.getElementById('avatar').src = user.user_metadata.avatar_url || '';
+
+    loading.style.display = 'none';
+    app.style.display = 'block';
+  }
+
+  document.getElementById('signout-btn').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+  });
+
+  init();
+</script>
+
+</body>
+</html>
